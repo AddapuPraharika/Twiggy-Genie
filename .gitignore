@@ -1,29 +1,15 @@
-# Environment variables and secrets
 .env
 .env.*
 !.env.example
-
-# Python
+__pycache__/
+*.pyc
+.pytest_cache/
 .venv/
 venv/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Node
 node_modules/
-dist/
-build/
-
-# AWS
-.aws-sam/
-
-# IDE
-.vscode/
-.idea/
-
-# OS
+frontend/dist/
+*.log
 .DS_Store
-Thumbs.db
+dataset/*.zip
+evaluations/results/*.json
+!evaluations/results/.gitkeep

@@ -1,0 +1,28 @@
+# Render Blueprint (NOT deployed by the author of this repo; see README "Deployment").
+databases:
+  - name: twiggy-db
+    plan: free
+services:
+  - type: web
+    name: twiggy-api
+    runtime: python
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && alembic upgrade head && python scripts/import_dataset.py && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - { key: ENVIRONMENT, value: production }
+      - { key: DATABASE_URL, fromDatabase: { name: twiggy-db, property: connectionString } }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: MCP_SERVER_URL, value: https://twiggy-mcp.onrender.com/mcp }
+      - { key: CORS_ORIGINS, sync: false }   # your Vercel URL
+  - type: web
+    name: twiggy-mcp
+    runtime: python
+    buildCommand: pip install -r mcp-server/requirements.txt
+    startCommand: cd mcp-server && uvicorn server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - { key: COMMERCE_API_URL, value: https://twiggy-api.onrender.com }
+      - { key: JWT_SECRET, sync: false }     # MUST equal twiggy-api's generated JWT_SECRET (copy it across)
+      - { key: MCP_ALLOWED_HOSTS, value: twiggy-mcp.onrender.com }
