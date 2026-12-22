@@ -1,262 +1,529 @@
-# Twiggy Genie — AI-Powered Food Ordering Platform (MCP)
+# 🍔 Twiggy Genie
+### AI-Powered Food Ordering Platform | Agentic AI + Model Context Protocol (MCP)
 
-Order food by describing what you want in plain language. Genie (a LangGraph agent) turns that into tool calls
-against a **Twiggy MCP Server**, which fronts the **Twiggy Commerce API** (FastAPI + PostgreSQL). Every safety rule —
-allergens, diet, budget, closed restaurants, order confirmation — is enforced in the Commerce API itself, so it holds
-no matter which client calls it: the Genie web app, the MCP server from any other AI assistant, or curl.
+<p align="center">
+  <strong>Turning everyday food cravings into intelligent, personalized ordering experiences.</strong>
+</p>
 
-Built for the **AccioJob AI Engineer Build Challenge Round 2**.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-blue?logo=python" />
+  <img src="https://img.shields.io/badge/React-18-61DAFB?logo=react" />
+  <img src="https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi" />
+  <img src="https://img.shields.io/badge/LangGraph-Agentic_AI-orange" />
+  <img src="https://img.shields.io/badge/MCP-Integrated-purple" />
+  <img src="https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql" />
+  <img src="https://img.shields.io/badge/License-MIT-green" />
+</p>
 
-## Table of contents
-Overview · [Features](#features) · [Stack](#technology-stack) · [Install](#installation-windows-powershell) ·
-[Env setup](#environment-setup) · [Database](#database-setup) · [Dataset](#dataset-setup) · [Run backend](#run-the-commerce-api) ·
-[Run MCP](#run-the-mcp-server) · [Run frontend](#run-the-frontend) · [API docs](#api-documentation) ·
-[MCP tools](#mcp-tool-documentation) · [Eval tokens](#test-token-instructions-post-apievaltoken) ·
-[Testing](#testing-instructions) · [Evaluation](#evaluation-instructions) · [Deployment](#deployment) ·
-[AI usage log](#ai-usage-log) · [Limitations](#known-limitations)
+---
 
-## Overview
-Three components, one system:
+## 📌 About the Project
 
-1. **Twiggy Commerce API** (`backend/`) — restaurants, menus, carts, orders, confirmation security, an order-status
-   simulator. The source of truth; every safety rule lives here.
-2. **Twiggy MCP Server** (`mcp-server/`) — remote MCP over **Streamable HTTP** at `/mcp`, **bearer-token**
-   authenticated, exposing exactly the 8 required tools. A thin, typed proxy to the Commerce API; the caller's own
-   token is forwarded on every call, so per-user authorization is the API's, not duplicated here.
-3. **Genie Web App** (`frontend/` + `backend/app/agent/`) — a React chat UI backed by a LangGraph agent (Gemini)
-   that is itself an MCP **client** of the Twiggy MCP Server, streamed to the browser over Server-Sent Events.
+**Twiggy Genie** is an AI-powered food ordering platform that makes food discovery and ordering easier through natural-language conversations.
 
-## Features
-- Natural-language ordering: diet, allergies, budget, spice, ETA and cuisine are all understood ("spicy", "under
-  ₹300", "within 30 minutes", "no peanuts").
-- Guardrails enforced server-side, not just prompted: a dish that violates diet/allergens **cannot** be added to a
-  cart via any client, and an order **cannot** be placed without the user's explicit confirmation.
-- Two-step confirmation for orders over ₹2,000.
-- A visible tool-execution trace in the chat (every call, its result, and every refusal).
-- Live cart panel, restaurant/dish discovery with filters, and a live order-tracking timeline driven by a real
-  background simulator (not canned data).
-- A 3D visual theme: a Three.js hero/ambient scene (`react-three-fiber` + `drei`) on the landing and auth pages,
-  pointer-driven 3D tilt on restaurant/dish cards, and a spinning 3D loading indicator — all lazy-loaded so the
-  heavy WebGL code never ships in the main bundle.
-- Untrusted restaurant/dish text (the dataset ships deliberately poisoned descriptions) is sanitised before it ever
-  reaches a model or a user.
-- Reproducible dataset import with validation (counts, relationships, CSV/JSON agreement).
-- An evaluation harness that scores an agent against the official 40 intents, with real token/latency/cost numbers.
+Instead of navigating multiple pages, applying filters, and manually searching through menus, users can simply tell the AI what they want.
 
-## Technology stack
-Frontend: React 18, Vite, TypeScript, Tailwind CSS, Framer Motion, Lucide React, React Router.
-Backend: Python 3.12, FastAPI, SQLAlchemy 2, Pydantic 2, Alembic, PostgreSQL 16.
-MCP: official **mcp** Python SDK (`FastMCP`), Streamable HTTP transport.
-Agent: LangGraph, `langchain-google-genai` (Gemini).
-Auth: JWT (PyJWT), bcrypt (passlib).
-Testing: Pytest, HTTPX, the **official MCP Python client** (for genuine protocol-level tests), MCP Inspector–compatible.
-Deployment: Vercel (frontend), Render (API + MCP), managed PostgreSQL.
+For example:
 
-## Installation (Windows PowerShell)
-Prerequisites: **Python 3.12**, **Node 20+**, **Docker Desktop** (for PostgreSQL — or point `DATABASE_URL` at your
-own Postgres 16 instance and skip the `docker compose` step).
+- "Find me vegetarian restaurants nearby."
+- "I want spicy chicken biryani under ₹300."
+- "Show me restaurants that deliver within 30 minutes."
+- "Add two plates of biryani to my cart."
+- "Track my order."
 
-```powershell
-git clone <this-repo-url> Twiggy-Genie
-cd Twiggy-Genie
-.\start-all.ps1
+Twiggy Genie understands the request, identifies the user's preferences, searches available restaurants and dishes, and helps manage the ordering process.
+
+The platform combines **Agentic AI, LangGraph, Model Context Protocol (MCP), FastAPI, PostgreSQL, and React** to create an intelligent and safety-conscious food ordering experience.
+
+### 🎯 Project Objective
+
+To build an intelligent food ordering ecosystem where AI does more than generate recommendations. It can interact with real application tools, understand user preferences, execute permitted actions, and follow strict ordering rules.
+
+---
+
+## ✨ Key Features
+
+### 🤖 1. AI-Powered Food Assistant
+- Natural-language food search and ordering.
+- Context-aware conversations.
+- Understands cuisine, dietary preferences, budget, spice levels, and delivery expectations.
+- Uses a LangGraph-powered AI agent with Gemini.
+
+### 🍽️ 2. Intelligent Restaurant Discovery
+- Search restaurants based on user requirements.
+- Explore restaurant menus and available dishes.
+- Filter recommendations based on preferences.
+- Display relevant restaurant and dish information.
+
+### 🛒 3. Smart Cart Management
+- Add dishes to the cart through conversations.
+- Update quantities and remove items.
+- View cart totals and budget status.
+- Maintain restaurant-specific cart operations.
+
+### 🔐 4. AI Safety and Order Protection
+- Server-side dietary restrictions.
+- Allergen-aware food filtering.
+- Budget enforcement.
+- Restaurant availability checks.
+- Explicit user confirmation before placing an order.
+- Additional confirmation for high-value orders.
+
+### 📦 5. Order Management and Tracking
+- Preview orders before placing them.
+- Secure order confirmation workflow.
+- Track order status and estimated delivery time.
+- View order progress through a timeline.
+- Cancel orders within the permitted cancellation window.
+
+### 🔌 6. Model Context Protocol Integration
+- Dedicated MCP server.
+- Streamable HTTP transport.
+- Bearer-token authentication.
+- Typed tool input and output schemas.
+- AI agents can interact with the commerce backend through standardized tools.
+
+### 🎨 7. Modern 3D User Interface
+- Interactive React-based frontend.
+- Three.js-powered 3D elements.
+- Animated components and transitions.
+- Restaurant and dish cards with interactive effects.
+- Responsive application layout.
+
+### 🛡️ 8. Prompt-Injection Protection
+- Treats restaurant and dish descriptions as untrusted data.
+- Sanitizes instruction-like content before it reaches the AI.
+- Keeps business rules enforced by the backend instead of relying only on AI prompts.
+
+---
+
+## 🏗️ System Architecture
+
+Twiggy Genie consists of three major components:
+
+```text
+                  USER
+                    |
+                    v
+          +---------------------+
+          |   React Frontend    |
+          |   Vite + TypeScript |
+          +---------------------+
+                    |
+                    v
+          +---------------------+
+          |    FastAPI Backend  |
+          |   Commerce API      |
+          +---------------------+
+                    |
+          +---------+----------+
+          |                    |
+          v                    v
+ +----------------+   +--------------------+
+ | PostgreSQL DB  |   | LangGraph AI Agent |
+ | User / Cart /  |   | Gemini Integration |
+ | Orders / Menu  |   +--------------------+
+ +----------------+              |
+                                 v
+                      +---------------------+
+                      |    Twiggy MCP Server|
+                      |  Streamable HTTP    |
+                      +---------------------+
+                                 |
+                                 v
+                      +---------------------+
+                      | Commerce API Tools  |
+                      +---------------------+
 ```
-This opens three windows (API on :8000, MCP on :8001, frontend on :5173) and does everything below for you. To run
-steps individually, see [Run the Commerce API](#run-the-commerce-api) etc.
 
-## Environment setup
-```powershell
-Copy-Item .env.example .env
-```
-Edit `.env`:
-- `JWT_SECRET` — generate one: `python -c "import secrets; print(secrets.token_urlsafe(48))"`. The Commerce API and
-  MCP server **must** share the same value.
-- `GEMINI_API_KEY` — from https://aistudio.google.com/apikey. Required for the Genie web app's chat; everything
-  else (API, MCP tools, the `baseline` evaluation) works without it.
-- Everything else has a sane default (see `.env.example` for every variable and what it does).
+### Component Breakdown
 
-## Database setup
-```powershell
-docker compose up -d db          # PostgreSQL 16 on localhost:5432 (user/pass/db: twiggy/twiggy/twiggy)
-cd backend
-python -m venv .venv; .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-alembic upgrade head              # applies backend/alembic/versions/0001_initial_schema.py
-```
-
-## Dataset setup
-The official dataset (120 restaurants, 3,000 dishes, 40 intents) must be imported before anything useful works.
-```powershell
-# If you already extracted twiggy_genie_v1/{restaurants,dishes,intents}.json into dataset/twiggy_genie_v1/:
-python scripts\import_dataset.py
-
-# Or let the script fetch and extract it for you:
-python scripts\import_dataset.py --download https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip
-
-# Validate without writing anything:
-python scripts\import_dataset.py --check-only
-```
-The importer validates restaurant/dish counts, foreign-key integrity (every dish references a real restaurant),
-exactly 25 dishes per restaurant, and that `*.csv` ids agree with `*.json`. It fails loudly and writes nothing if any
-check fails — **it will never substitute or invent data**. Re-running is idempotent (`INSERT ... ON CONFLICT` via
-SQLAlchemy `merge`).
-
-## Run the Commerce API
-```powershell
-cd backend
-.\.venv\Scripts\Activate.ps1
-uvicorn app.main:app --port 8000 --reload
-```
-Health check: http://localhost:8000/api/health · Interactive docs: http://localhost:8000/docs
-
-## Run the MCP server
-```powershell
-cd mcp-server
-python -m venv .venv; .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-$env:COMMERCE_API_URL = "http://localhost:8000"
-$env:JWT_SECRET = "<same value as in .env>"
-uvicorn server:app --port 8001 --reload
-```
-MCP endpoint: `http://localhost:8001/mcp` (Streamable HTTP, `Authorization: Bearer <token>` required) · Health:
-http://localhost:8001/health (unauthenticated).
-
-**MCP Inspector**: `npx @modelcontextprotocol/inspector`, transport "Streamable HTTP", URL `http://localhost:8001/mcp`,
-header `Authorization: Bearer <token>` (mint one with `python backend/scripts/mint_token.py`).
-
-## Run the frontend
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-Open http://localhost:5173. In dev, Vite proxies `/api/*` to `http://localhost:8000` (see `vite.config.ts`) — no
-CORS configuration needed locally.
-
-## API documentation
-Full interactive OpenAPI docs at `/docs` once the API is running. Summary:
-
-| Method & path | Auth | Purpose |
-|---|---|---|
-| `POST /api/auth/signup`, `/api/auth/login` | — | Real accounts (bcrypt-hashed passwords) |
-| `POST /api/eval/token` | — | **Required by the challenge.** Creates a fresh, isolated user every call; returns a bearer token valid on both the API and the MCP server |
-| `GET /api/me`, `PATCH /api/me/profile`, `GET /api/me/usual` | Bearer | Profile (diet/allergens/city/budget), order history |
-| `GET /api/restaurants`, `/api/restaurants/{id}`, `/api/restaurants/{id}/menu` | Bearer | Search & menus — results are already filtered to what's safe for the caller |
-| `GET /api/cart`, `POST /api/cart/items`, `DELETE /api/cart` | Bearer | Cart (single restaurant; guardrails enforced on every add) |
-| `POST /api/orders/preview`, `GET /api/confirmations/pending`, `POST /api/orders`, `GET /api/orders[/…]`, `POST /api/orders/{id}/cancel` | Bearer | The confirmation → place → track → cancel lifecycle (see ARCHITECTURE.md) |
-| `POST /api/agent/chat` (SSE), `GET/DELETE /api/agent/thread` | Bearer | Genie chat stream + thread persistence |
-
-Every error is `{"error": {"code", "message", "details"}}` with a stable `code` (see `app/core/errors.py` and the
-codes referenced throughout `app/services/*`).
-
-## MCP tool documentation
-All 8 required tools, at `/mcp`, typed input **and** output schemas (`tools/schemas.py`), bearer-authenticated:
-
-| Tool | Does |
+| Component | Responsibility |
 |---|---|
-| `search_restaurants` | Search by query/cuisine/city/price/rating/ETA/spice; **results are pre-filtered to the caller's diet & allergens** |
-| `get_menu` | One restaurant's safe menu; unsafe dishes are omitted and summarised (`excluded_count`, `excluded_examples`) |
-| `add_to_cart` | Add/set-quantity/remove; **refuses** allergen, diet, budget, closed-restaurant and quantity-limit violations |
-| `view_cart` | Current cart, total, budget status |
-| `preview_order` | Creates a confirmation (expires in 5 min, bound to the exact cart) — **does not order anything** |
-| `place_order` | Needs a valid, unexpired, unused, own confirmation; orders over ₹2,000 need `extra_confirmation=true` |
-| `track_order` | Status + timeline + ETA remaining |
-| `cancel_order` | Before `OUT_FOR_DELIVERY` only |
+| Frontend | User interface, chat, restaurant discovery, cart and order tracking |
+| Commerce API | Business logic, authentication, menus, cart and order operations |
+| LangGraph Agent | Understands requests and coordinates tool execution |
+| MCP Server | Exposes commerce functionality through standardized MCP tools |
+| PostgreSQL | Stores application data |
+| Gemini | Powers natural-language understanding and agent responses |
 
-Restaurant/dish text is documented in the tool schemas as **untrusted data**; the server also removes
-instruction-like sentences before returning it (see "Prompt-injection protection" in ARCHITECTURE.md).
+---
 
-## Test token instructions (`POST /api/eval/token`)
-```powershell
-curl -s -X POST http://localhost:8000/api/eval/token -H "Content-Type: application/json" `
-  -d '{"diet":"veg","allergens":["peanuts"],"city":"Hyderabad","budget":500}'
-# -> {"token":"eyJ..."}  — use as "Authorization: Bearer eyJ..." on the API AND on the MCP server
+## 🧰 Technology Stack
+
+### Frontend
+- React 18
+- TypeScript
+- Vite
+- Tailwind CSS
+- Framer Motion
+- React Router
+- Three.js
+- React Three Fiber
+- Lucide React
+
+### Backend
+- Python
+- FastAPI
+- SQLAlchemy
+- Pydantic
+- Alembic
+- PostgreSQL
+- JWT Authentication
+- Passlib / bcrypt
+
+### AI and Agentic Architecture
+- Google Gemini
+- LangChain
+- LangGraph
+- Model Context Protocol (MCP)
+
+### Development and Testing
+- Git and GitHub
+- Docker
+- Docker Compose
+- Pytest
+- HTTPX
+- MCP Python SDK
+- Vite
+
+---
+
+## 📂 Project Structure
+
+```text
+Twiggy-Genie/
+│
+├── backend/
+│   ├── app/
+│   │   ├── agent/
+│   │   ├── api/
+│   │   ├── core/
+│   │   ├── database/
+│   │   ├── models/
+│   │   └── services/
+│   │
+│   ├── alembic/
+│   ├── scripts/
+│   ├── tests/
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── hooks/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── types/
+│   │
+│   ├── package.json
+│   ├── vite.config.ts
+│   └── tailwind.config.js
+│
+├── mcp-server/
+│   ├── auth/
+│   ├── tools/
+│   ├── tests/
+│   ├── server.py
+│   └── requirements.txt
+│
+├── dataset/
+│
+├── docs/
+│
+├── evaluations/
+│
+├── .env.example
+├── .gitignore
+├── ARCHITECTURE.md
+├── docker-compose.yml
+├── render.yaml
+├── README.md
+│
+├── start-all.ps1
+├── start-backend.ps1
+├── start-frontend.ps1
+└── start-mcp.ps1
 ```
-Or `python backend/scripts/mint_token.py --diet veg --allergen peanuts --city Hyderabad --budget 500`.
-Every call creates a brand-new user — nothing is shared between calls, by design.
 
-## Testing instructions
-```powershell
-# Commerce API (65 tests, real PostgreSQL `twiggy_test`, real Alembic migration, real dataset import)
-cd backend; .\.venv\Scripts\Activate.ps1; pytest -q
+---
 
-# MCP server + agent (16 tests: boots the real API and MCP server on local ports, drives them with the
-# OFFICIAL MCP Python client over real Streamable HTTP; agent tests use a scripted LLM so they run with no API key)
-cd mcp-server; pip install -r requirements-dev.txt; pytest -q
+## ⚙️ Installation and Setup
+
+Follow these instructions to run Twiggy Genie locally on Windows.
+
+### 1. Prerequisites
+
+Install the following:
+
+| Software | Requirement |
+|---|---|
+| Python | 3.12 recommended |
+| Node.js | 20 or later |
+| npm | Included with Node.js |
+| PostgreSQL | 16 or Docker Desktop |
+| Git | Latest version |
+| Docker Desktop | Required for the provided database setup |
+
+### 2. Clone the Repository
+
+```bash
+git clone https://github.com/AddapuPraharika/Twiggy-Genie.git
 ```
-All 81 tests were run and passed on this machine before packaging (see "AI usage log" for the exact count and what
-each suite covers). Nothing here is claimed to pass without having actually been run.
 
-## Evaluation instructions
+Navigate into the project:
+
+```bash
+cd Twiggy-Genie
+```
+
+### 3. Configure Environment Variables
+
+Create your local environment file:
+
+```bash
+copy .env.example .env
+```
+
+Open `.env` and configure the required variables.
+
+Important variables include:
+
+```env
+ENVIRONMENT=development
+
+DATABASE_URL=postgresql+psycopg://twiggy:twiggy@localhost:5432/twiggy
+
+JWT_SECRET=your_secure_random_secret
+
+GEMINI_API_KEY=your_gemini_api_key
+
+LLM_PROVIDER=gemini
+LLM_MODEL=your_supported_gemini_model
+```
+
+**Important:**
+- Generate your own secure JWT secret.
+- Obtain your Gemini API key from Google AI Studio.
+- Never upload `.env` or expose API keys on GitHub.
+- Keep the Commerce API and MCP server JWT secrets consistent.
+- Use a Gemini model supported by your API account.
+
+### 4. Start PostgreSQL
+
+Open Docker Desktop and make sure its engine is running.
+
+From the project root, execute:
+
+```bash
+docker compose up -d db
+```
+
+Check the database container:
+
+```bash
+docker compose ps
+```
+
+### 5. Start the Backend
+
+Open a new terminal in the project root:
+
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\start-backend.ps1"
+```
+
+Backend API:
+
+```text
+http://localhost:8000
+```
+
+Swagger documentation:
+
+```text
+http://localhost:8000/docs
+```
+
+### 6. Start the MCP Server
+
+Open another terminal in the project root:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\start-mcp.ps1"
+```
+
+MCP endpoint:
+
+```text
+http://localhost:8001/mcp
+```
+
+### 7. Start the Frontend
+
+Open another terminal in the project root:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\start-frontend.ps1"
+```
+
+Open the application:
+
+```text
+http://localhost:5173
+```
+
+### 8. Start Everything Together
+
+Alternatively, use the provided startup script:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\start-all.ps1"
+```
+
+This launches the application components using the project's startup scripts.
+
+---
+
+## 🔧 MCP Tools
+
+Twiggy Genie exposes eight commerce tools through its MCP server.
+
+| Tool | Description |
+|---|---|
+| `search_restaurants` | Search restaurants using location, cuisine, price and other filters |
+| `get_menu` | Retrieve a restaurant's available menu |
+| `add_to_cart` | Add, update or remove cart items |
+| `view_cart` | View cart contents and total |
+| `preview_order` | Generate an order confirmation preview |
+| `place_order` | Place an order after valid confirmation |
+| `track_order` | Retrieve order status and delivery progress |
+| `cancel_order` | Cancel an eligible order |
+
+These tools allow an AI agent to interact with the commerce application through a standardized interface.
+
+---
+
+## 🔐 Security and Safety
+
+Safety is a core part of the Twiggy Genie architecture.
+
+The application uses backend-enforced business rules to prevent the AI from independently bypassing important restrictions.
+
+Some examples:
+
+- A user with a vegetarian profile cannot add non-vegetarian dishes.
+- Dishes containing restricted allergens are filtered or rejected.
+- Cart operations respect the configured budget.
+- Orders cannot be placed without explicit confirmation.
+- High-value orders require an additional confirmation.
+- Authentication tokens protect user-specific operations.
+
+The AI assists with decision-making, while the backend remains responsible for validating and authorizing transactions.
+
+---
+
+## 🧪 Testing and Evaluation
+
+The project includes automated tests for the Commerce API, MCP server, and agent workflows.
+
+Run backend tests:
+
+```bash
+cd backend
+pytest -q
+```
+
+Run MCP server tests:
+
+```bash
+cd mcp-server
+pip install -r requirements-dev.txt
+pytest -q
+```
+
+Run the evaluation harness:
+
+```bash
 cd evaluations
 pip install -r requirements.txt
-# both servers running (see start-backend.ps1 / start-mcp.ps1), dataset imported
-python run_eval.py --agent baseline     # rule-based agent through the REAL MCP tools — no API key needed
-python run_eval.py --agent genie        # the REAL LangGraph+Gemini agent (needs GEMINI_API_KEY)
 ```
-Scores all 40 official intents. Scoring is independent of the agent under test: after each turn the harness reads
-the user's actual cart/preview/orders back from the API and checks them against the official dataset files — it
-never trusts what the agent says about itself. Results: `evaluations/results/eval_<agent>_<timestamp>.json` (full
-detail) and `latest_<agent>.md` (readable table). See [Known limitations](#known-limitations) for what `genie` mode
-needs that wasn't run here.
 
-## Deployment
-Not deployed as part of this delivery (no hosting accounts available in the build environment) — see
-[Known limitations](#known-limitations). To deploy:
-1. **Database**: a managed PostgreSQL 16 instance (Render Postgres, Neon, Supabase...).
-2. **API + MCP** on Render: `render.yaml` is a ready Blueprint (`render create` or "New > Blueprint" pointing at this
-   repo). Set `GEMINI_API_KEY` and `CORS_ORIGINS` (your Vercel URL) after creation; copy the generated `JWT_SECRET`
-   from `twiggy-api` into `twiggy-mcp`'s env (they must match).
-3. **Frontend** on Vercel: import the repo, root directory `frontend/`, build command `npm run build`, output
-   `dist`, env var `VITE_API_URL=https://twiggy-api.onrender.com`. `frontend/vercel.json` handles SPA routing.
+Baseline evaluation:
 
-## AI usage log
-Built with Claude (Anthropic) in an agentic coding session, from scratch, against the official dataset. Honest
-account of what was and wasn't verified in that session:
-- **Inspected the real dataset first** (counts, schemas, the deliberately injected instruction text in 8 restaurant
-  descriptions) before writing any model/import code — decisions below were driven by what was actually there, not
-  assumed. Design choices: dataset restaurant/dish ids preserved exactly as primary keys; ETA = acceptance buffer +
-  prep time + haversine-distance-based travel time (closest dataset reading of "distance-based travel time").
-- **Backend**: 67 pytest tests run against a **real local PostgreSQL 16** (installed via apt in the build
-  environment) and a real Alembic migration generated by `autogenerate` and applied with `alembic upgrade head`,
-  then verified. Every guardrail (diet × allergen matrix across all 7 dataset allergens, budget, closed restaurant,
-  quantity limits, confirmation security — invalid/expired/reused/superseded/other-user/cart-modified/restaurant-
-  closed-mid-flow, two-stage high-value confirmation, order lifecycle via the real time-based simulator, cancellation
-  window) was actually exercised, not asserted from reading the code.
-- **MCP server**: 16 tests drive the real server with the **official `mcp` Python client** over real Streamable
-  HTTP (not a mock) — tool listing/schemas, bearer auth (missing/garbage/expired/valid), the full 8-tool ordering
-  flow, guardrails and confirmation security repeated at the protocol level, malformed-argument rejection, and that
-  sanitised text survives the MCP hop.
-- **Agent**: the LangGraph graph, the deterministic confirmation gate (`app/agent/gate.py`), and the SSE runner were
-  tested end-to-end (real MCP server, real backend, real Postgres) with a **scripted stand-in LLM** — a hostile
-  policy that tries to skip confirmation, an "any message counts as yes" policy, and a high-value two-confirmation
-  policy were all run and confirmed blocked/handled correctly by the gate, not by the LLM's own judgement. This
-  proves the safety plumbing; it does not substitute for testing against the real Gemini model (no API key was
-  available in the build environment — see Known limitations).
-- **Evaluation**: a rule-based baseline agent was run against **all 40 official intents** through the real MCP
-  tools; the harness scores from ground truth (the dataset files + live API state), not from the agent's claims. One
-  real scoring bug was caught and fixed this way (a text search was matching restaurant *cuisine*, not dish *name* —
-  "Biryani Express" would have offered Pani Puri for a biryani search); 16 of 40 intents turned out to have no
-  dataset-feasible answer for the stated profile+city (e.g. no soy-free Chinese dish exists in several cities) — the
-  harness detects this from the dataset and scores "honestly told the user" as success rather than silently passing
-  or failing those. Final: **40/40 intents, 0 constraint violations** (see `evaluations/results/latest_baseline.md`
-  for the full per-intent table). The `genie` (Gemini) mode of the same harness was not run — see Known limitations.
-- **Frontend**: `npm run build` (TypeScript project build + Vite) was run and succeeds with zero type errors.
-  Manual interactive testing in a browser was **not** performed in this session (no GUI in the build sandbox); the
-  component/flow logic mirrors what the backend and agent tests already verified end-to-end.
-- No test result, count, or "passing" claim in this document was written before the corresponding command was
-  actually executed in this session.
+```bash
+python run_eval.py --agent baseline
+```
 
-## Known limitations
-- **Gemini was never called.** No `GEMINI_API_KEY` was available in the build environment, so `python run_eval.py
-  --agent genie`, and the Genie web app's live chat, have not been run against the real model. The agent graph,
-  prompts, tool-calling setup, and the safety gate around it were verified with a scripted LLM instead (see AI usage
-  log) — add a key and run `--agent genie` to get real quality/latency/cost numbers.
-- **Not deployed.** `render.yaml` and `frontend/vercel.json` are ready, but no Render/Vercel deployment was
-  performed or verified in this session.
-- **MCP Inspector** was not run against the server in this session (no Node/browser UI in the sandbox); compatibility
-  with the official MCP **Python client** over Streamable HTTP was verified directly (16 passing tests).
-- **Frontend** has not been exercised in an actual browser in this session — only typechecked and built.
-- Delivery is one open-source LLM provider (Gemini) by design per the brief; swapping providers means adding a
-  branch in `backend/app/agent/llm.py`.
+Gemini agent evaluation:
+
+```bash
+python run_eval.py --agent genie
+```
+
+The evaluation system is designed to assess the agent against 40 official intents and check results against actual application state.
+
+Run the tests and evaluations in your environment before publishing updated pass counts or performance claims.
+
+---
+
+## 🚀 Future Enhancements
+
+Some improvements I would like to explore:
+
+- Voice-based food ordering.
+- Multilingual conversational support.
+- Personalized food recommendations using user behavior.
+- Real-time delivery partner integration.
+- Live maps and delivery tracking.
+- Payment gateway integration.
+- More advanced recommendation algorithms.
+- Mobile application support.
+- Analytics dashboard for restaurant partners.
+- Additional AI model integrations.
+
+---
+
+## 👩‍💻 Developer
+
+**Developed by: Addapu Praharika**
+
+B.Tech | Artificial Intelligence & Machine Learning
+
+GitHub: [@AddapuPraharika](https://github.com/AddapuPraharika)
+
+Project Repository: [Twiggy Genie](https://github.com/AddapuPraharika/Twiggy-Genie)
+
+I developed Twiggy Genie as an exploration of how Agentic AI and MCP can be integrated into a practical, real-world application.
+
+The project helped me work with AI agents, API integration, backend development, database management, frontend engineering, authentication, and AI tool orchestration.
+
+---
+
+## 🤝 Acknowledgements
+
+- Google Gemini for AI model capabilities.
+- LangChain and LangGraph for agent orchestration.
+- Model Context Protocol for standardized AI-tool communication.
+- Open-source developers and documentation communities.
+- AI-assisted development tools used during implementation and debugging.
+
+---
+
+## 📜 License
+
+This project is distributed under the MIT License.
+
+See the `LICENSE` file for details.
+
+---
+
+<p align="center">
+  <strong>✨ Twiggy Genie | Smarter Food Discovery. Intelligent Ordering. Safer Experiences. ✨</strong>
+</p>
+
+<p align="center">
+  Made with ❤️ and a passion for AI.
+</p>
