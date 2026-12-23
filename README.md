@@ -762,3 +762,4 @@ Malla Reddy Engineering College for Women
   &nbsp; • &nbsp;
   <a href="https://github.com/AddapuPraharika/Twiggy-Genie">Explore the Repository</a>
 </p>
+<!-- Final project documentation updated for submission -->
