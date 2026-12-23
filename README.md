@@ -1,4 +1,5 @@
 # 🍔 Twiggy Genie
+
 ### Order Food from Any AI Assistant, Powered by Model Context Protocol (MCP)
 
 <p align="center">
@@ -15,12 +16,23 @@
 </p>
 
 <p align="center">
+  <a href="https://twiggy-genie-ai.ai.studio">🌐 Live Application</a> •
   <a href="https://github.com/AddapuPraharika/Twiggy-Genie">GitHub Repository</a> •
   <a href="#features">Features</a> •
   <a href="#architecture">Architecture</a> •
   <a href="#installation">Installation</a> •
   <a href="#mcp-integration">MCP Integration</a>
 </p>
+
+---
+
+## 🌐 Live Application
+
+**Try Twiggy Genie here:**
+
+### [🚀 Open Twiggy Genie](https://twiggy-genie-ai.ai.studio)
+
+The application provides a conversational interface for restaurant discovery, food recommendations, cart management, and ordering workflows.
 
 ---
 
@@ -42,7 +54,7 @@ Its architecture also allows external MCP-compatible clients to access the same 
 
 A user can express an intention such as:
 
-> "Find me a vegetarian restaurant in Hyderabad, show dishes under ₹300, and help me place an order."
+> Find me a vegetarian restaurant in Hyderabad, show dishes under ₹300, and help me place an order.
 
 Twiggy Genie interprets the request, identifies the required operations, invokes the appropriate tools, and executes permitted actions through its backend.
 
@@ -154,9 +166,8 @@ External MCP-compatible clients can connect through the remote MCP endpoint:
 
 `POST /mcp`
 
-Transport: Streamable HTTP.
-
-Authentication: Bearer token.
+- Transport: Streamable HTTP.
+- Authentication: Bearer token.
 
 ### 📊 8. Evaluation Support
 
@@ -180,44 +191,44 @@ The endpoint returns a Bearer token for authenticated API and MCP evaluation.
 Twiggy Genie follows a shared-commerce architecture.
 
 ```text
-                  USER
-                    |
-                    v
-             REACT WEB APPLICATION
-                    |
-                    v
-              GENIE AI AGENT
-                    |
-             GEMINI INTERACTIONS
-                    |
-                    v
-             TOOL ORCHESTRATION
-                    |
-          +---------+----------+
-          |                    |
-          v                    v
-     WEB APP TOOLS         EXTERNAL MCP
-                               CLIENTS
-          |                    |
-          +---------+----------+
-                    |
-                    v
-             REMOTE MCP SERVER
-                 POST /mcp
-                    |
-                    v
-          SHARED COMMERCE SERVICE
-                    |
-          +---------+----------+
-          |                    |
-          v                    v
-      VALIDATION           GUARDRAILS
-          |                    |
-          +---------+----------+
-                    |
-                    v
-             POSTGRESQL
-              DRIZZLE ORM
+                       USER
+                         |
+                         v
+              REACT WEB APPLICATION
+                         |
+                         v
+                  GENIE AI AGENT
+                         |
+                  GEMINI INTERACTIONS
+                         |
+                         v
+                 TOOL ORCHESTRATION
+                         |
+              +----------+----------+
+              |                     |
+              v                     v
+         WEB APP TOOLS         EXTERNAL MCP
+                                  CLIENTS
+              |                     |
+              +----------+----------+
+                         |
+                         v
+                  REMOTE MCP SERVER
+                     POST /mcp
+                         |
+                         v
+                SHARED COMMERCE SERVICE
+                         |
+              +----------+----------+
+              |                     |
+              v                     v
+          VALIDATION             GUARDRAILS
+              |                     |
+              +----------+----------+
+                         |
+                         v
+                     POSTGRESQL
+                     DRIZZLE ORM
 ```
 
 ### Architecture Principles
@@ -229,7 +240,11 @@ Twiggy Genie follows a shared-commerce architecture.
 - Controlled order execution.
 - Consistent business rules across interfaces.
 
-For detailed architecture and design decisions, see [`docs/`](docs/).
+For detailed architecture and design decisions, see:
+
+**[📄 ARCHITECTURE.md](docs/ARCHITECTURE.md)**
+
+The architecture document includes component boundaries, database relationships, security controls, data flows, and technical trade-offs.
 
 ---
 
@@ -249,7 +264,7 @@ For detailed architecture and design decisions, see [`docs/`](docs/).
 | Backend | Node.js, Express |
 | Database | PostgreSQL |
 | ORM | Drizzle ORM |
-| Authentication | JWT |
+| Authentication | JWT and Firebase |
 | Password Security | bcryptjs |
 | Validation | Zod |
 | Testing | Vitest, Supertest |
@@ -266,7 +281,7 @@ Twiggy-Genie/
 │   └── artifacts/
 │
 ├── docs/
-│   └── Architecture and project documentation
+│   └── ARCHITECTURE.md
 │
 ├── public/
 │   ├── assets/
@@ -300,7 +315,7 @@ Twiggy-Genie/
 └── vite.config.ts
 ```
 
-*The directory listing above summarizes the main project areas. Consult the repository for the complete current structure.*
+*This listing summarizes the main project areas. Consult the repository for the complete current structure.*
 
 ---
 
@@ -358,19 +373,21 @@ npm install
 
 ### 3. Configure Environment Variables
 
-Create a local environment file:
+Create a local environment file.
 
-```bash
+**Windows CMD:**
+
+```cmd
 copy .env.example .env
 ```
 
-On macOS/Linux:
+**macOS/Linux:**
 
 ```bash
 cp .env.example .env
 ```
 
-Configure the required environment variables:
+Configure the following variables in your local `.env` file:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
@@ -381,6 +398,9 @@ SQL_HOST=your_postgresql_host
 SQL_USER=your_database_user
 SQL_PASSWORD=your_database_password
 SQL_DB_NAME=your_database_name
+
+SQL_ADMIN_USER=your_admin_user
+SQL_ADMIN_PASSWORD=your_admin_password
 
 JWT_SECRET=your_long_random_secret
 
@@ -397,7 +417,15 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 VITE_GOOGLE_MAPS_API_KEY=your_google_maps_api_key
 ```
 
-**Important:** Use the database connection format supported by your PostgreSQL deployment. Never commit your actual `.env` file or private API credentials.
+See [.env.example](.env.example) for the complete environment configuration.
+
+**Security:**
+
+- Never commit your actual `.env` file.
+- Keep server-side API keys and database credentials private.
+- Use a strong random JWT secret in production.
+- Restrict browser-exposed Google Maps API keys to the required APIs and domains.
+- Configure production CORS origins explicitly.
 
 ### 4. Initialize the Database
 
@@ -423,13 +451,17 @@ The development server is configured to run the Express backend, Vite frontend, 
 
 Open:
 
-`http://localhost:3000`
+```text
+http://localhost:3000
+```
 
 ---
 
 ## 🔌 MCP Integration
 
 Twiggy Genie exposes eight commerce tools through its MCP server.
+
+### Available MCP Tools
 
 | No. | Tool | Purpose |
 |---|---|---|
@@ -444,7 +476,7 @@ Twiggy Genie exposes eight commerce tools through its MCP server.
 
 ### MCP Endpoint
 
-```text
+```http
 POST /mcp
 ```
 
@@ -517,6 +549,45 @@ Review the generated report to inspect the evaluation results.
 
 ---
 
+## 🔑 Test Login and Evaluation Access
+
+Twiggy Genie supports multiple authentication methods:
+
+- Firebase ID token authentication.
+- Email/password authentication.
+- Temporary evaluation accounts.
+
+### Evaluation Account
+
+For testing authenticated API and MCP operations, use:
+
+```http
+POST /api/eval/token
+```
+
+Example request:
+
+```json
+{
+  "diet": "veg",
+  "allergens": ["peanut"],
+  "city": "Bengaluru",
+  "budget": 350
+}
+```
+
+The endpoint returns an authentication token for an isolated evaluation user.
+
+Use the returned token as a Bearer token when accessing authenticated endpoints.
+
+### Demo Login Credentials
+
+A dedicated public demo account is not documented here. Evaluators can use the application's available registration/login flow or the evaluation token endpoint.
+
+Never publish personal account credentials or production authentication secrets.
+
+---
+
 ## 🔐 Security Considerations
 
 Security is an important part of the commerce execution workflow.
@@ -524,7 +595,7 @@ Security is an important part of the commerce execution workflow.
 The application includes:
 
 - Bearer-token authentication.
-- JWT-based authentication.
+- Firebase and JWT-based authentication.
 - Password hashing.
 - User-specific data isolation.
 - Server-side dietary validation.
@@ -535,19 +606,20 @@ The application includes:
 
 ### Security Best Practices
 
-1. Never expose API keys in frontend code.
+1. Never expose server-side API keys in frontend code.
 2. Never commit `.env` files.
 3. Use strong JWT secrets.
 4. Configure production database credentials securely.
 5. Restrict CORS origins in production.
 6. Use HTTPS for deployed environments.
 7. Rotate credentials if they are accidentally exposed.
+8. Protect Firebase and Google Maps configuration using appropriate restrictions.
 
 ---
 
-## 📈 Feature Status
+## 📈 Feature Implementation Status
 
-| Feature | Implementation |
+| Feature | Status |
 |---|---|
 | React-based web application | Implemented |
 | Gemini integration | Implemented |
@@ -563,27 +635,90 @@ The application includes:
 | Allergen guardrails | Implemented |
 | Evaluation endpoint | Implemented |
 | Automated test suite | Available |
-| Production deployment | Verify deployment separately |
+| Live application | Deployed |
+| Production payment gateway | Future enhancement |
+| Real delivery partner integration | Future enhancement |
 
-*Feature availability in the codebase does not automatically establish that every feature has been tested in production.*
+*Implementation status describes the documented project functionality. Individual features should be independently verified in the deployed environment.*
 
 ---
 
-## 🤖 AI Usage and Engineering Approach
+## 🤖 AI Usage Log
 
-Gemini is used as the conversational intelligence layer of Twiggy Genie.
+Artificial intelligence plays two roles in Twiggy Genie:
 
-The AI integration supports:
+1. It powers the conversational food ordering experience.
+2. It supports parts of the software development process.
+
+### AI Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Google Gemini | Natural-language understanding and conversational assistance |
+| Gemini Interactions API | Agent orchestration and function calling |
+| Model Context Protocol | Standardized communication between AI clients and commerce tools |
+
+### AI-Assisted Application Capabilities
 
 - Understanding natural-language food requests.
+- Identifying restaurant discovery requirements.
 - Selecting appropriate commerce tools.
-- Coordinating multi-step interactions.
-- Presenting tool results conversationally.
-- Supporting context-aware food discovery and ordering.
+- Coordinating multi-step ordering workflows.
+- Presenting structured commerce results conversationally.
 
-The backend remains responsible for authorization, business rules, validation, and order execution.
+### AI-Assisted Development Activities
 
-AI-generated decisions do not bypass server-side commerce guardrails.
+AI assistance was used during development for:
+
+| Activity | AI Assistance |
+|---|---|
+| Architecture Planning | Exploring component boundaries and system design |
+| Backend Development | Reviewing implementation approaches and debugging |
+| AI Integration | Exploring Gemini integration and function-calling workflows |
+| MCP Integration | Understanding MCP communication and tool execution |
+| Security | Reviewing authentication and validation approaches |
+| Testing | Identifying test scenarios and potential edge cases |
+| Documentation | Improving technical explanations and documentation |
+
+### Human Engineering Contributions
+
+The project involved implementation, integration, debugging, testing, and validation work, including:
+
+- Building and integrating application components.
+- Connecting AI interactions with backend commerce operations.
+- Implementing MCP tool integration.
+- Developing authentication and authorization workflows.
+- Implementing server-side validation and order guardrails.
+- Integrating database operations.
+- Testing and debugging application workflows.
+- Reviewing and validating the final implementation.
+
+AI-generated suggestions were reviewed and adapted to the project's requirements.
+
+Critical commerce operations remain controlled by backend validation, authorization, and transaction logic rather than relying exclusively on AI-generated decisions.
+
+---
+
+## 🏗️ Detailed Architecture Documentation
+
+For a deeper technical understanding of Twiggy Genie, refer to:
+
+**[📄 View ARCHITECTURE.md](docs/ARCHITECTURE.md)**
+
+The architecture document covers:
+
+- High-level system architecture.
+- Component boundaries.
+- Database entities and relationships.
+- Authentication and authorization.
+- Guardrail and pricing architecture.
+- Commerce and order lifecycle.
+- Remote MCP integration.
+- Genie AI Agent.
+- End-to-end data-flow diagrams.
+- Security architecture.
+- Technical trade-offs.
+- Future architectural improvements.
 
 ---
 
@@ -610,14 +745,26 @@ B.Tech – Artificial Intelligence and Machine Learning
 
 Malla Reddy Engineering College for Women
 
-GitHub: [@AddapuPraharika](https://github.com/AddapuPraharika)
+**GitHub:** [@AddapuPraharika](https://github.com/AddapuPraharika)
 
-Project: [Twiggy Genie](https://github.com/AddapuPraharika/Twiggy-Genie)
+**Project Repository:** [Twiggy Genie](https://github.com/AddapuPraharika/Twiggy-Genie)
+
+**Live Application:** [https://twiggy-genie-ai.ai.studio](https://twiggy-genie-ai.ai.studio)
+
+---
+
+## 📜 License
+
+Refer to the repository for the applicable project license and distribution terms.
 
 ---
 
 <p align="center">
-  <b>Twiggy Genie</b>
+  <b>🍔 Twiggy Genie</b>
   <br/>
   Turning conversations into commerce, one intelligent interaction at a time.
+  <br/><br/>
+  <a href="https://twiggy-genie-ai.ai.studio">Try the Live Application</a>
+  &nbsp; • &nbsp;
+  <a href="https://github.com/AddapuPraharika/Twiggy-Genie">Explore the Repository</a>
 </p>
