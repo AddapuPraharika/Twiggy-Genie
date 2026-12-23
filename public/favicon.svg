@@ -1,0 +1,30 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="tg-fav-leaf" x1="6" y1="42" x2="34" y2="8" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B3824" />
+      <stop offset="55%" stop-color="#145C3D" />
+      <stop offset="100%" stop-color="#258257" />
+    </linearGradient>
+    <linearGradient id="tg-fav-lime" x1="10" y1="36" x2="38" y2="6" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#82C439" />
+      <stop offset="100%" stop-color="#A8D96C" />
+    </linearGradient>
+    <linearGradient id="tg-fav-aroma" x1="16" y1="34" x2="42" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EA580C" />
+      <stop offset="60%" stop-color="#FF914D" />
+      <stop offset="100%" stop-color="#FDBA74" />
+    </linearGradient>
+    <linearGradient id="tg-fav-sparkle" x1="32" y1="4" x2="44" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047" />
+      <stop offset="60%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#FF914D" />
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="22" fill="#145C3D" fill-opacity="0.12" />
+  <path d="M10 38C10 38 10 24 20 14C27 7 35 6 35 6C35 6 36 15 28 24C21 31 12 36 10 38Z" fill="url(#tg-fav-leaf)" />
+  <path d="M12 36C15 28 22 20 28 15C32 11 34 8 34 8C33 11 30 18 24 25C18 31 13 35 12 36Z" fill="url(#tg-fav-lime)" fill-opacity="0.85" />
+  <path d="M16 35C19 36 28 36 33 33C37.5 30.3 39 25 36.5 20.5C34.5 16.9 29.8 16.5 28.5 20C27.2 23.5 30.5 26.5 33.5 26C35 25.8 35.8 24.8 35.8 24.8" stroke="url(#tg-fav-aroma)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="25.5" cy="29.5" r="2.2" fill="#FF914D" />
+  <path d="M38 5C38.3 8.2 40.8 10.7 44 11C40.8 11.3 38.3 13.8 38 17C37.7 13.8 35.2 11.3 32 11C35.2 10.7 37.7 8.2 38 5Z" fill="url(#tg-fav-sparkle)" />
+  <path d="M43 19C43.2 20.6 44.4 21.8 46 22C44.4 22.2 43.2 23.4 43 25C42.8 23.4 41.6 22.2 40 22C41.6 21.8 42.8 20.6 43 19Z" fill="#A8D96C" />
+</svg>

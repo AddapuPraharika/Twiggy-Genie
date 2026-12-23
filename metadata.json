@@ -1,0 +1,6 @@
+{
+  "name": "Twiggy Genie",
+  "description": "Twiggy Genie — Cravings Meet Intelligence. Premium AI-powered food discovery and delivery platform with real-time GPS tracking, dietary guardrails, verified reviews, and intelligent dining recommendations over MCP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
