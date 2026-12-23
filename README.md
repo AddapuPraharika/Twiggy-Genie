@@ -753,12 +753,6 @@ Malla Reddy Engineering College for Women
 
 ---
 
-## 📜 License
-
-Refer to the repository for the applicable project license and distribution terms.
-
----
-
 <p align="center">
   <b>🍔 Twiggy Genie</b>
   <br/>
