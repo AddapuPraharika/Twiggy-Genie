@@ -614,11 +614,7 @@ GitHub: [@AddapuPraharika](https://github.com/AddapuPraharika)
 
 Project: [Twiggy Genie](https://github.com/AddapuPraharika/Twiggy-Genie)
 
----
-
-## 📜 License
-
-Add the appropriate license file before distributing this project publicly.
+ license file before distributing this project publicly.
 
 ---
 
